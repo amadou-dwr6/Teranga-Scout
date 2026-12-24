@@ -57,7 +57,7 @@ export function playersModule(ctx: Context): PlayersApi {
       const me = ctx.active(db)
       const now = ctx.now()
       const players = db.players
-        .filter((p) => p.ownerId !== me.id && canViewPlayer(me, p, db.blocks, now).ok && matches(p, filters, now))
+        .filter((p) => p.ownerId !== me.id && canViewPlayer(me, p, db, now).ok && matches(p, filters, now))
         // Ordre alphabétique : jamais un classement selon les performances.
         .sort((a, b) => a.firstName.localeCompare(b.firstName, 'fr') || a.id.localeCompare(b.id))
         .map((p) => playerView(db, p, me, now))
@@ -69,7 +69,7 @@ export function playersModule(ctx: Context): PlayersApi {
       const me = ctx.active(db)
       const player = db.players.find((p) => p.id === id)
       if (!player) throw new RuleError(HIDDEN)
-      const access = canViewPlayer(me, player, db.blocks, ctx.now())
+      const access = canViewPlayer(me, player, db, ctx.now())
       ctx.store.update((d) => ctx.log(d, me, player, access.ok ? 'profil consulté' : 'accès refusé'), true)
       enforce(access)
       return playerView(db, player, me, ctx.now())
@@ -137,7 +137,7 @@ export function playersModule(ctx: Context): PlayersApi {
         const me = ctx.active(db)
         const player = db.players.find((p) => p.id === id)
         const isOwner = player?.ownerId === me.id
-        const isClub = !!player && player.clubId === me.id && canViewPlayer(me, player, db.blocks, ctx.now()).ok
+        const isClub = !!player && player.clubId === me.id && canViewPlayer(me, player, db, ctx.now()).ok
         if (!player || (!isOwner && !isClub)) throw new RuleError(HIDDEN)
         if (!input.gameOnly) throw new RuleError('Seules les vidéos de jeu sont acceptées. Cochez la case pour le confirmer.')
         const year = integer(input.year, 'Année', player.birthYear, ctx.now().getFullYear())
@@ -211,7 +211,7 @@ export function playersModule(ctx: Context): PlayersApi {
       const me = ctx.active(db)
       if (me.role !== 'club' || !isVerified(me)) return []
       return db.players
-        .filter((p) => canViewPlayer(me, p, db.blocks, ctx.now()).ok)
+        .filter((p) => canViewPlayer(me, p, db, ctx.now()).ok)
         .flatMap((p) => {
           const pending = new Set(p.stats.filter((s) => s.clubId === me.id && !s.confirmedAt).map((s) => s.id))
           const view = playerView(db, p, me, ctx.now())
@@ -224,7 +224,7 @@ export function playersModule(ctx: Context): PlayersApi {
         const me = ctx.active(db)
         const player = db.players.find((p) => p.id === playerId)
         const stat = player?.stats.find((s) => s.id === statId)
-        if (!player || !stat || stat.clubId !== me.id || me.role !== 'club' || !isVerified(me) || !canViewPlayer(me, player, db.blocks, ctx.now()).ok)
+        if (!player || !stat || stat.clubId !== me.id || me.role !== 'club' || !isVerified(me) || !canViewPlayer(me, player, db, ctx.now()).ok)
           throw new RuleError('Seul le club concerné, vérifié, peut confirmer ces chiffres.')
         if (stat.confirmedAt) throw new RuleError('Ces chiffres sont déjà confirmés.')
         if (confirm) stat.confirmedAt = ctx.stamp()
@@ -237,7 +237,7 @@ export function playersModule(ctx: Context): PlayersApi {
       const me = ctx.active(db)
       if (me.role !== 'club') return []
       return db.players
-        .filter((p) => p.clubId === me.id && canViewPlayer(me, p, db.blocks, ctx.now()).ok)
+        .filter((p) => p.clubId === me.id && canViewPlayer(me, p, db, ctx.now()).ok)
         .map((p) => playerView(db, p, me, ctx.now()))
     },
   }

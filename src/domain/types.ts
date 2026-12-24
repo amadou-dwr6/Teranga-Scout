@@ -247,6 +247,8 @@ export interface Database {
   contacts: Contact[]
   observations: Observation[]
   favorites: { byId: string; playerId: string }[]
+  /** Vidéos lues jusqu'au bout. */
+  videoViews: { byId: string; videoId: string }[]
   trials: Trial[]
   applications: Application[]
   reviews: Review[]

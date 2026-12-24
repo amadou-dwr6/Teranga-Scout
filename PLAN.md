@@ -21,11 +21,11 @@ Démo de portfolio, 2 heures. Objectif : montrer une mise en relation joueurs / 
 ## Étapes
 - [x] 1. Socle, règles, tests, données fictives
 - [x] 2. **Parcours prioritaire** : profil joueur → recherche → demande de contact → accord du parent. Commit.
-- [ ] 3. Observations, favoris, comparaison
-- [ ] 4. Essais et candidatures ; statistiques confirmées par un club
-- [ ] 5. Avis sur les agents
-- [ ] 6. Signalement, blocage, journal des accès, administration
-- [ ] 7. Tests de bout en bout, vérification mobile, corrections
+- [x] 3. Observations, favoris, comparaison
+- [x] 4. Essais et candidatures ; statistiques confirmées par un club
+- [x] 5. Avis sur les agents
+- [x] 6. Signalement, blocage, journal des accès, administration
+- [x] 7. Tests de bout en bout, vérification mobile, corrections
 - [ ] 8. README avec captures, `/apprendre`, guide de déploiement
 
 ## Hors périmètre

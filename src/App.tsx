@@ -9,6 +9,13 @@ import { MesProfils } from './pages/MesProfils'
 import { NouveauMineur, ModifierProfil } from './pages/FormulaireProfil'
 import { FicheJoueur } from './pages/FicheJoueur'
 import { Recherche } from './pages/Recherche'
+import { Admin } from './pages/Admin'
+import { Agent, Agents } from './pages/Agents'
+import { Compte } from './pages/Compte'
+import { Essai, Essais, PublierEssai } from './pages/Essais'
+import { MonClub } from './pages/MonClub'
+import { Protection } from './pages/Protection'
+import { Comparer, Suivi } from './pages/Suivi'
 import { Demande, Demandes } from './pages/Demandes'
 
 export function App() {
@@ -31,6 +38,17 @@ export function App() {
         <Route path="/recherche" element={<Recherche />} />
         <Route path="/demandes" element={<Demandes />} />
         <Route path="/demandes/:id" element={<Demande />} />
+        <Route path="/suivi" element={<Suivi />} />
+        <Route path="/comparer/:ids" element={<Comparer />} />
+        <Route path="/essais" element={<Essais />} />
+        <Route path="/essais/nouveau" element={<PublierEssai />} />
+        <Route path="/essais/:id" element={<Essai />} />
+        <Route path="/agents" element={<Agents />} />
+        <Route path="/agents/:id" element={<Agent />} />
+        <Route path="/club" element={<MonClub />} />
+        <Route path="/compte" element={<Compte />} />
+        <Route path="/protection" element={<Protection />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<div className="wrap py-10"><Empty title="Page introuvable"><ButtonLink to="/">Retour à l’accueil</ButtonLink></Empty></div>} />
       </Routes>
     </Layout>

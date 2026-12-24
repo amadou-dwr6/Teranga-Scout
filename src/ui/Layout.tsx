@@ -1,10 +1,11 @@
 import { useRef, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ChevronDown, Inbox, Search, Users, X, type LucideIcon } from 'lucide-react'
+import { Bookmark, CalendarDays, ChevronDown, Inbox, Search, ShieldCheck, Shirt, Star, Users, X, type LucideIcon } from 'lucide-react'
 import { api } from '../data'
 import type { Role } from '../domain/types'
 import { HOME, ROLE_LABELS } from './format'
 import { useApp, useQuery } from './hooks'
+import { ReportButton } from './ReportButton'
 import { Button, ButtonLink, Tag } from './kit'
 
 interface NavItem { to: string; label: string; icon: LucideIcon }
@@ -13,15 +14,19 @@ const item = (to: string, label: string, icon: LucideIcon): NavItem => ({ to, la
 const REQUESTS = item('/demandes', 'Demandes', Inbox)
 const SEARCH = item('/recherche', 'Recherche', Search)
 
+const TRIALS = item('/essais', 'Essais', CalendarDays)
+const AGENTS = item('/agents', 'Agents', Star)
+const FOLLOW = item('/suivi', 'Suivi', Bookmark)
+
 const NAV: Record<Role, NavItem[]> = {
-  joueur: [item('/profils', 'Mon profil', Users), REQUESTS],
-  tuteur: [item('/profils', 'Mes enfants', Users), REQUESTS],
-  recruteur: [SEARCH, REQUESTS],
-  club: [SEARCH, REQUESTS],
-  agent: [SEARCH, REQUESTS],
-  admin: [SEARCH, REQUESTS],
+  joueur: [item('/profils', 'Profil', Users), TRIALS, REQUESTS, AGENTS],
+  tuteur: [item('/profils', 'Enfants', Users), TRIALS, REQUESTS],
+  recruteur: [SEARCH, FOLLOW, TRIALS, REQUESTS],
+  club: [SEARCH, FOLLOW, TRIALS, REQUESTS, item('/club', 'Mon club', Shirt)],
+  agent: [SEARCH, REQUESTS, AGENTS],
+  admin: [item('/admin', 'Contrôle', ShieldCheck), SEARCH, TRIALS, AGENTS],
 }
-const VISITOR: NavItem[] = []
+const VISITOR = [TRIALS, AGENTS]
 
 export function Layout({ children }: { children: ReactNode }) {
   const { me } = useApp()
@@ -58,6 +63,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="bg-sand-pale pb-24 md:pb-0">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 text-[15px]">
           <p className="max-w-xl">Démo de portfolio. Joueurs, clubs, recruteurs et agents sont fictifs ; tout reste dans votre navigateur.</p>
+          <div className="flex flex-wrap items-center gap-x-5">
+            <Link to="/protection" className="flex min-h-11 items-center font-semibold text-blue underline underline-offset-4">Protection des mineurs</Link>
+            <ReportButton type="application" id="general" label="Signaler un problème" />
+          </div>
         </div>
       </footer>
 
@@ -81,6 +90,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="mb-4 rounded-md bg-blue-pale p-3">
             <p className="font-bold">{me.name}</p>
             <p className="text-soft">{ROLE_LABELS[me.role]}{me.organisation && `, ${me.organisation}`}</p>
+            <Link to="/compte" onClick={() => sheet.current?.close()} className="inline-flex min-h-11 items-center font-semibold text-blue underline underline-offset-4">Mon compte</Link>
           </div>
         )}
         <RolePicker onDone={() => sheet.current?.close()} />
@@ -128,6 +138,10 @@ export function RolePicker({ onDone }: { onDone?: () => void }) {
       <div className="flex flex-wrap gap-3 border-t border-line pt-4">
         <ButtonLink to="/inscription" look="plain" onClick={onDone}>Créer un compte</ButtonLink>
         {me && <Button look="plain" onClick={() => void act(() => api.session.switchTo(null)).then(() => { onDone?.(); navigate('/') })}>Se déconnecter</Button>}
+        <Button look="quiet" onClick={() => {
+          if (window.confirm('Remettre les données fictives de départ ? Vos changements seront effacés.'))
+            void act(() => api.session.reset(), 'Démo remise à zéro.').then(() => { onDone?.(); navigate('/') })
+        }}>Remettre la démo à zéro</Button>
       </div>
     </div>
   )

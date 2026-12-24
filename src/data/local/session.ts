@@ -50,6 +50,15 @@ export function sessionModule(ctx: Context): SessionApi {
       ctx.setViewer(id)
       ctx.store.notify()
     },
+    async requestVerification(licence) {
+      ctx.store.update((db) => {
+        const me = ctx.active(db)
+        if (!['recruteur', 'club', 'agent'].includes(me.role)) throw new RuleError('Ce compte n’a pas besoin de vérification.')
+        if (me.verification === 'verifiee') throw new RuleError('Ce compte est déjà vérifié.')
+        me.licence = text(licence, 'Numéro de licence', 40)
+        me.verification = 'en_attente'
+      })
+    },
     async reset() {
       ctx.setViewer(null)
       ctx.store.reset()

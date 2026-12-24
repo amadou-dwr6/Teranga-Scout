@@ -1,9 +1,14 @@
 import type { TerangaApi } from '../api'
+import { adminModule } from './admin'
+import { agentsModule } from './agents'
 import { contactsModule } from './contacts'
 import { Context } from './context'
 import { playersModule } from './players'
+import { safetyModule } from './safety'
+import { scoutingModule } from './scouting'
 import { createSeed } from './seed'
 import { sessionModule } from './session'
+import { trialsModule } from './trials'
 import { Store, type KeyValue } from './store'
 
 export interface LocalOptions {
@@ -22,6 +27,11 @@ export function createLocalApi({ storage, session, now = () => new Date(), watch
     session: sessionModule(ctx),
     players: playersModule(ctx),
     contacts: contactsModule(ctx),
+    scouting: scoutingModule(ctx),
+    trials: trialsModule(ctx),
+    agents: agentsModule(ctx),
+    safety: safetyModule(ctx),
+    admin: adminModule(ctx),
     subscribe: (l) => store.subscribe(l),
   }
 }

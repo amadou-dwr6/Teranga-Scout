@@ -141,6 +141,7 @@ export function playerView(db: Database, player: Player, viewer: Account, now: D
       .map(({ addedBy, ...v }) => ({ ...v, proposedByClub: addedBy !== player.ownerId })),
     isOwner,
     isReferentClub,
+    isFavorite: db.favorites.some((f) => f.byId === viewer.id && f.playerId === player.id),
     private: isOwner
       ? {
           firstName: player.firstName, lastName: player.lastName, school: player.school,

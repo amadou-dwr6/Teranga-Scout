@@ -236,6 +236,7 @@ export function createSeed(now: Date): Database {
         decision: 'à suivre', at: day(-6),
       },
     ],
+    videoViews: [],
     favorites: [
       { byId: DEMO.recruteur, playerId: DEMO.majeur },
       { byId: DEMO.recruteur, playerId: 'joueur-a4' },

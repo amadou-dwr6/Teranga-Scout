@@ -44,7 +44,8 @@ export class Store {
     if (raw) {
       try {
         const db = JSON.parse(raw) as Database
-        if (Array.isArray(db.accounts) && Array.isArray(db.players) && Array.isArray(db.adminLogs)) return db
+        // Toutes les tables doivent être là : une ancienne version de la démo est remplacée.
+        if (Object.keys(this.seed()).every((table) => Array.isArray(db[table as keyof Database]))) return db
       } catch {
         // Données illisibles : on repart des données fictives.
       }

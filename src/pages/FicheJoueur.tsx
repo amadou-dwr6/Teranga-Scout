@@ -6,6 +6,9 @@ import { VIDEO_ACTIONS } from '../domain/types'
 import { formatDateTime } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
 import { Area, Button, ButtonLink, Check, Choice, Empty, Input, Jersey, Loading, Notice, Page, Section, StatusTag, Tag } from '../ui/kit'
+import { FavoriteButton } from '../ui/FavoriteButton'
+import { ObservationForm } from '../ui/ObservationForm'
+import { ReportButton } from '../ui/ReportButton'
 import { PitchScene } from '../ui/PitchScene'
 
 export function FicheJoueur() {
@@ -29,6 +32,7 @@ export function FicheJoueur() {
             </div>
           </div>
           {p.isOwner && <ButtonLink look="plain" to={`/joueurs/${p.id}/modifier`}>Modifier le profil</ButtonLink>}
+          {!p.isOwner && <FavoriteButton player={p} withLabel />}
         </div>
       </div>
 
@@ -48,7 +52,7 @@ export function FicheJoueur() {
         <Videos player={p} />
         <Stats player={p} />
         <Career player={p} />
-        {p.isOwner && <AccessLog player={p} />}
+        {p.isOwner ? <AccessLog player={p} /> : <div className="border-t border-line pt-4"><ReportButton type="joueur" id={p.id} label="Signaler ou bloquer ce profil" blockable /></div>}
       </div>
     </>
   )
@@ -83,8 +87,10 @@ function ContactPanel({ player: p }: { player: PlayerView }) {
 }
 
 function Videos({ player: p }: { player: PlayerView }) {
-  const { act } = useApp()
+  const { me, act } = useApp()
   const [adding, setAdding] = useState(false)
+  const scout = (me?.role === 'recruteur' || me?.role === 'club') && !p.isOwner
+  const { data: watched = [] } = useQuery(async () => (scout ? api.scouting.watchedVideos(p.id) : []), [p.id, scout])
   const canAdd = p.isOwner || p.isReferentClub
   return (
     <Section title="Vidéos de jeu" action={canAdd && !adding && <Button look="plain" onClick={() => setAdding(true)}>{p.isOwner ? 'Ajouter une vidéo' : 'Proposer une vidéo'}</Button>}>
@@ -93,7 +99,7 @@ function Videos({ player: p }: { player: PlayerView }) {
         <ul className="grid gap-5 sm:grid-cols-2">
           {p.videos.map((v) => (
             <li key={v.id} className="min-w-0">
-              <PitchScene action={v.action} seed={v.id} className="rounded-md [&_svg]:h-auto" />
+              <PitchScene action={v.action} seed={v.id} className="rounded-md [&_svg]:h-auto" onEnd={scout ? () => void act(() => api.scouting.markWatched(p.id, v.id)) : undefined} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p><strong className="first-letter:uppercase inline-block">{v.action}</strong> <span className="text-soft">{v.context}, {v.year}</span></p>
                 {!v.consent && <Tag tone="sun">{p.isOwner ? 'À autoriser' : 'En attente d’accord'}</Tag>}
@@ -106,6 +112,8 @@ function Videos({ player: p }: { player: PlayerView }) {
                   <Button look="quiet" onClick={() => void act(() => api.players.removeVideo(p.id, v.id), 'Vidéo supprimée.')}>Supprimer</Button>
                 </div>
               )}
+              {scout && <ObservationForm playerId={p.id} videoId={v.id} unlocked={watched.includes(v.id)} />}
+              {!p.isOwner && <ReportButton type="video" id={v.id} label="Signaler la vidéo" blockable />}
               {p.isOwner && v.proposedByClub && <p className="mt-1 text-[15px] text-soft">Proposée par le club.</p>}
             </li>
           ))}

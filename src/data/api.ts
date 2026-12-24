@@ -4,6 +4,7 @@
  * (stockage local ici, session côté serveur demain) qui sait qui est connecté.
  */
 import type {
+  ApplicationStatus, Observation, Report, ReportReason, ReportTarget,
   AccessAction, AlertKind, Availability, ContactStatus, Foot, Position, Region, Role, StatLine,
   VerificationStatus, Video, VideoAction,
 } from '../domain/types'
@@ -47,6 +48,8 @@ export interface SessionApi {
   /** Démo uniquement : remplace une vraie connexion. */
   switchTo(accountId: string | null): Promise<void>
   register(input: RegisterInput): Promise<void>
+  /** Recruteur, club ou agent : demande le contrôle de l'administration. */
+  requestVerification(licence: string): Promise<void>
   /** Démo uniquement : remet les données fictives d'origine. */
   reset(): Promise<void>
 }
@@ -91,6 +94,8 @@ export interface PlayerView {
   videos: VideoView[]
   isOwner: boolean
   isReferentClub: boolean
+  /** Favori du compte connecté. Personne d'autre ne le sait. */
+  isFavorite: boolean
   private: PrivateDetails | null
   contact: { allowed: boolean; reason: string | null; contactId: string | null; status: ContactStatus | null }
 }
@@ -207,10 +212,157 @@ export interface ContactsApi {
   write(id: string, text: string): Promise<void>
 }
 
+/* ---------- Suivi privé des recruteurs ---------- */
+
+export interface ObservationView extends Omit<Observation, 'authorId'> {
+  playerLabel: string
+  videoLabel: string
+}
+
+export type ObservationInput = Pick<Observation, 'playerId' | 'videoId' | 'strengths' | 'toWork' | 'note' | 'decision'>
+
+export interface ScoutingApi {
+  favorites(): Promise<PlayerView[]>
+  toggleFavorite(playerId: string): Promise<void>
+  /** Jusqu'à 3 joueurs. */
+  compare(ids: string[]): Promise<PlayerView[]>
+  /** À appeler quand une vidéo a été lue jusqu'au bout : la fiche d'observation s'ouvre ensuite. */
+  markWatched(playerId: string, videoId: string): Promise<void>
+  watchedVideos(playerId: string): Promise<string[]>
+  /** Fiches du compte connecté, et de lui seul. */
+  observations(): Promise<ObservationView[]>
+  saveObservation(input: ObservationInput): Promise<void>
+  removeObservation(id: string): Promise<void>
+}
+
+/* ---------- Essais ---------- */
+
+export interface TrialInput {
+  title: string
+  description: string
+  region: Region
+  place: string
+  date: string
+  ageMin: number
+  ageMax: number
+  staff: number
+  firstAid: boolean
+  cost: number
+  costDetails: string
+}
+
+export interface TrialView extends TrialInput {
+  id: string
+  closed: boolean
+  publisher: AccountView
+  isMine: boolean
+  openToMinors: boolean
+  alerts: AlertKind[]
+  /** Profils gérés par le compte connecté, et s'ils peuvent candidater. */
+  candidates: { playerId: string; label: string; isProtected: boolean; allowed: boolean; reason: string | null }[]
+}
+
+export interface ApplicationView {
+  id: string
+  trialId: string
+  trialTitle: string
+  trialDate: string
+  playerId: string
+  playerLabel: string
+  playerDetail: string
+  status: ApplicationStatus
+  at: string
+}
+
+export interface TrialsApi {
+  list(): Promise<TrialView[]>
+  get(id: string): Promise<TrialView>
+  publish(input: TrialInput): Promise<string>
+  close(id: string): Promise<void>
+  apply(trialId: string, playerId: string, guardianConsent: boolean): Promise<void>
+  withdraw(applicationId: string): Promise<void>
+  myApplications(): Promise<ApplicationView[]>
+  /** Candidatures reçues, réservées à l'organisateur. */
+  received(trialId: string): Promise<ApplicationView[]>
+  decide(applicationId: string, accept: boolean): Promise<void>
+}
+
+/* ---------- Avis sur les agents ---------- */
+
+export interface AgentView extends AccountView {
+  reviewCount: number
+  /** null sous le nombre minimal d'avis : ni moyenne, ni rang. */
+  average: { clarity: number; respect: number; promises: number; overall: number } | null
+}
+
+export interface ReviewInput {
+  clarity: number
+  respect: number
+  promises: number
+  comment: string
+}
+
+export interface ReviewView extends ReviewInput {
+  id: string
+  author: string
+  reply: string | null
+  at: string
+}
+
+export interface AgentsApi {
+  list(): Promise<{ ranked: AgentView[]; unranked: AgentView[] }>
+  get(id: string): Promise<{ agent: AgentView; reviews: ReviewView[]; isMe: boolean; canReview: { allowed: boolean; reason: string | null } }>
+  review(agentId: string, input: ReviewInput): Promise<void>
+  reply(reviewId: string, text: string): Promise<void>
+}
+
+/* ---------- Signalement et blocage ---------- */
+
+export interface ReportInput {
+  targetType: ReportTarget
+  targetId: string
+  reason: ReportReason
+  details: string
+  /** Bloque aussitôt le compte responsable, sans attendre l'administration. */
+  block: boolean
+}
+
+export interface SafetyApi {
+  report(input: ReportInput): Promise<void>
+  blocks(): Promise<{ accountId: string; label: string; at: string }[]>
+  unblock(accountId: string): Promise<void>
+}
+
+/* ---------- Administration ---------- */
+
+export interface ReportView extends Omit<Report, 'accountId' | 'reporterId'> {
+  reporter: string
+  targetLabel: string
+  account: MeView | null
+  removable: boolean
+}
+
+export interface AdminApi {
+  accounts(): Promise<MeView[]>
+  /** Les trois contrôles doivent être faits pour accorder le badge. */
+  verify(accountId: string, checks: { identity: boolean; licence: boolean; organisation: boolean }): Promise<void>
+  refuseVerification(accountId: string): Promise<void>
+  setSuspended(accountId: string, suspended: boolean): Promise<void>
+  reports(): Promise<ReportView[]>
+  resolve(reportId: string, action: 'classer' | 'retirer' | 'suspendre'): Promise<void>
+  accessLogs(): Promise<AccessLogView[]>
+  history(): Promise<{ id: string; admin: string; text: string; at: string }[]>
+}
+
 export interface TerangaApi {
   session: SessionApi
   players: PlayersApi
   contacts: ContactsApi
+  scouting: ScoutingApi
+  trials: TrialsApi
+  agents: AgentsApi
+  safety: SafetyApi
+  admin: AdminApi
   /** Prévient l'interface qu'il faut relire les données. */
   subscribe(listener: () => void): () => void
 }

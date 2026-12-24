@@ -4,6 +4,7 @@ import { api } from '../data'
 import type { ContactView } from '../data/api'
 import { formatDate, formatDateTime } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
+import { ReportButton } from '../ui/ReportButton'
 import { AlertNotice, Area, Button, Empty, Loading, Notice, Page, StatusTag, Tag, VerifiedTag } from '../ui/kit'
 
 const SIDES = [
@@ -103,6 +104,11 @@ export function Demande() {
               </div>
             </form>
           ) : !(received && c.status === 'en_attente') && c.side !== 'administration' && <p className="text-soft">{c.canWrite.reason}</p>}
+          {c.side !== 'administration' && (
+            <div className="border-t border-line pt-4">
+              <ReportButton type="demande" id={c.id} label={c.side === 'envoyee' ? 'Signaler ou bloquer' : 'Signaler ou bloquer ce recruteur'} blockable />
+            </div>
+          )}
         </div>
       </div>
     </Page>

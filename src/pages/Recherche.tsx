@@ -4,6 +4,7 @@ import { SlidersHorizontal } from 'lucide-react'
 import { api } from '../data'
 import type { PlayerView, SearchFilters } from '../data/api'
 import { AVAILABILITIES, FEET, POSITIONS, REGIONS } from '../domain/types'
+import { FavoriteButton } from '../ui/FavoriteButton'
 import { plural } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
 import { Button, Choice, Empty, Input, Jersey, Loading, Notice, Page, Tag } from '../ui/kit'
@@ -77,6 +78,7 @@ export function PlayerRow({ player: p }: { player: PlayerView }) {
           </span>
         </span>
       </Link>
+      <FavoriteButton player={p} />
     </li>
   )
 }

@@ -24,11 +24,12 @@ export const isVerifiedScout = (a: Viewer): boolean => isScout(a) && isVerified(
 export const isBlockedBetween = (blocks: Block[], a: string, b: string): boolean =>
   blocks.some((x) => (x.byId === a && x.blockedId === b) || (x.byId === b && x.blockedId === a))
 
-export function canViewPlayer(viewer: Viewer, player: Player, blocks: Block[], now: Date): Decision {
+export function canViewPlayer(viewer: Viewer, player: Player, db: Pick<Database, 'accounts' | 'blocks'>, now: Date): Decision {
   if (!viewer || viewer.suspended) return no(HIDDEN)
   if (viewer.id === player.ownerId) return yes
   if (viewer.role === 'admin') return yes
-  if (isBlockedBetween(blocks, viewer.id, player.ownerId)) return no(HIDDEN)
+  if (isBlockedBetween(db.blocks, viewer.id, player.ownerId)) return no(HIDDEN)
+  if (db.accounts.find((a) => a.id === player.ownerId)?.suspended !== false) return no(HIDDEN)
   if (!isProtected(player, now)) return yes
   return isVerifiedScout(viewer) ? yes : no(HIDDEN)
 }
@@ -50,14 +51,14 @@ export function canContact(
   db: Pick<Database, 'accounts' | 'blocks' | 'contacts'>,
   now: Date,
 ): Decision {
-  const view = canViewPlayer(viewer, player, db.blocks, now)
+  const view = canViewPlayer(viewer, player, db, now)
   if (!viewer || !view.ok) return no(HIDDEN)
   if (viewer.id === player.ownerId) return no('Vous gérez ce profil.')
   if (!isScout(viewer) && viewer.role !== 'agent')
     return no('Seuls les recruteurs, clubs et agents envoient des demandes de contact.')
 
   const owner = db.accounts.find((a) => a.id === player.ownerId)
-  if (!owner || owner.suspended) return no('Ce profil ne reçoit pas de demande pour le moment.')
+  if (!owner) return no(HIDDEN)
 
   if (isProtected(player, now)) {
     if (owner.role !== 'tuteur') return no('Ce profil ne reçoit pas de demande : aucun tuteur ne le gère.')
