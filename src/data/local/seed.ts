@@ -211,7 +211,7 @@ export function createSeed(now: Date): Database {
 
   const trials: Database['trials'] = [
     {
-      id: 'essai-1', publisherId: club, title: 'Journée de détection U16 à U18', region: 'Thiès', place: 'Terrain de l’Académie Baobab, Thiès',
+      id: 'essai-1', publisherId: club, title: 'Journée de détection, 15 à 18 ans', region: 'Thiès', place: 'Terrain de l’Académie Baobab, Thiès',
       description: 'Matin : ateliers techniques. Après-midi : matchs à onze. Un parent peut rester toute la journée. Repas fourni.',
       date: day(24, 9), ageMin: 15, ageMax: 18, staff: 6, firstAid: true, cost: 0, costDetails: '', closed: false, alerts: [], createdAt: day(-5),
     },

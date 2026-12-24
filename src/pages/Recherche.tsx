@@ -66,8 +66,8 @@ export function Recherche() {
 
 export function PlayerRow({ player: p }: { player: PlayerView }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-md border border-line p-3 focus-within:border-blue hover:border-blue sm:p-4">
-      <Link to={`/joueurs/${p.id}`} className="flex min-w-0 flex-1 basis-64 items-center gap-4">
+    <li className="flex items-center gap-3 rounded-md border border-line p-3 focus-within:border-blue hover:border-blue sm:p-4">
+      <Link to={`/joueurs/${p.id}`} className="flex min-w-0 flex-1 items-center gap-4">
         <Jersey seed={p.id} />
         <span className="min-w-0">
           <span className="block font-display text-2xl font-extrabold leading-tight">{p.displayName}</span>

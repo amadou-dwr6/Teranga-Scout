@@ -26,7 +26,7 @@ Démo de portfolio, 2 heures. Objectif : montrer une mise en relation joueurs / 
 - [x] 5. Avis sur les agents
 - [x] 6. Signalement, blocage, journal des accès, administration
 - [x] 7. Tests de bout en bout, vérification mobile, corrections
-- [ ] 8. README avec captures, `/apprendre`, guide de déploiement
+- [x] 8. README avec captures, `/apprendre`, guide de déploiement
 
 ## Hors périmètre
 Vraie authentification, vraies vidéos, vérification d'identité, notifications : ils demandent un serveur.

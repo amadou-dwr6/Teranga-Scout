@@ -42,7 +42,7 @@ export function MesProfils() {
           )
         })}
       </ul>
-      {guardian && <div className="mt-6"><Notice title="Ce que voient les recruteurs vérifiés">Le prénom, l’année de naissance, le poste, la région, les chiffres et les vidéos que vous autorisez. Jamais le nom, l’école, l’adresse, le téléphone ni le nom du club.</Notice></div>}
+      {guardian && <div className="mt-6"><Notice title="Ce que voient les recruteurs vérifiés">Le prénom, l’année de naissance, le poste, la région, les chiffres et les vidéos que vous autorisez. Jamais le nom, l’école, l’adresse ni le téléphone. Le nom du club n’est donné qu’au recruteur que vous acceptez.</Notice></div>}
     </Page>
   )
 }

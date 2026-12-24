@@ -86,7 +86,7 @@ export function Comparer() {
       <table className="w-full table-fixed border-collapse text-[16px]">
         <thead>
           <tr>{data.map((p) => (
-            <th key={p.id} scope="col" className="p-1.5 text-left align-bottom sm:p-3">
+            <th key={p.id} scope="col" className="p-1.5 text-left align-top sm:p-3">
               <Jersey seed={p.id} className="mb-2 size-14 sm:size-24" />
               <Link to={`/joueurs/${p.id}`} className="font-display text-xl font-extrabold leading-tight text-blue underline sm:text-2xl">{p.displayName}</Link>
             </th>
