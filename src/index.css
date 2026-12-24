@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource-variable/sofia-sans-extra-condensed';
+
+/* Bleu et jaune des cars rapides, sable des terrains de quartier. */
+@theme {
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --color-ink: #12203f;
+  --color-soft: #55617d;
+  --color-line: #d9deea;
+  --color-blue: #1747d1;
+  --color-blue-deep: #0f3199;
+  --color-blue-pale: #e9eefc;
+  --color-sun: #ffcf24;
+  --color-sand: #dd9a57;
+  --color-sand-deep: #b97435;
+  --color-sand-pale: #fbefe1;
+  --color-danger: #b8231a;
+  --color-danger-pale: #fdebe9;
+  --color-ok: #0a6b43;
+  --color-ok-pale: #e3f5ec;
+}
+
+@layer base {
+  html { color-scheme: light; scroll-padding-top: 5rem; }
+  body { @apply bg-white font-sans text-ink antialiased; font-size: 17px; line-height: 1.5; }
+  h1, h2, h3 { @apply font-display font-extrabold leading-[1.02] text-balance; }
+  h1 { font-size: clamp(2.4rem, 9vw, 3.5rem); }
+  h2 { font-size: 1.8rem; }
+  h3 { font-size: 1.35rem; }
+  button, summary, [role='button'], select, input[type='checkbox'], input[type='range'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-ink); }
+  dialog::backdrop { background: rgb(18 32 63 / 0.55); }
+}
+
+@utility field {
+  @apply block min-h-12 w-full rounded-md border border-soft/60 bg-white px-3 py-2 text-ink;
+  font-size: 17px;
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

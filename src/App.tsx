@@ -1,0 +1,38 @@
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { Layout } from './ui/Layout'
+import { ButtonLink, Empty, Loading } from './ui/kit'
+import { useApp } from './ui/hooks'
+import { Accueil } from './pages/Accueil'
+import { Inscription } from './pages/Inscription'
+import { MesProfils } from './pages/MesProfils'
+import { NouveauMineur, ModifierProfil } from './pages/FormulaireProfil'
+import { FicheJoueur } from './pages/FicheJoueur'
+import { Recherche } from './pages/Recherche'
+import { Demande, Demandes } from './pages/Demandes'
+
+export function App() {
+  const { ready } = useApp()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    // Accolades nécessaires : scrollTo peut renvoyer une promesse, que React prendrait pour un nettoyage.
+    void window.scrollTo(0, 0)
+  }, [pathname])
+  if (!ready) return <Loading />
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Accueil />} />
+        <Route path="/inscription" element={<Inscription />} />
+        <Route path="/profils" element={<MesProfils />} />
+        <Route path="/profils/nouveau" element={<NouveauMineur />} />
+        <Route path="/joueurs/:id" element={<FicheJoueur />} />
+        <Route path="/joueurs/:id/modifier" element={<ModifierProfil />} />
+        <Route path="/recherche" element={<Recherche />} />
+        <Route path="/demandes" element={<Demandes />} />
+        <Route path="/demandes/:id" element={<Demande />} />
+        <Route path="*" element={<div className="wrap py-10"><Empty title="Page introuvable"><ButtonLink to="/">Retour à l’accueil</ButtonLink></Empty></div>} />
+      </Routes>
+    </Layout>
+  )
+}
