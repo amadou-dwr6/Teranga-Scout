@@ -64,7 +64,7 @@ function at(path: Path, t: number): [number, number] {
   return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 }
 
-const SHIRT = { a: '#1747d1', b: '#f4f4f1', gardien: '#12203f' } as const
+const SHIRT = { a: '#1f4fd8', b: '#f4f4f1', gardien: '#16191f' } as const
 
 const DESCRIPTION: Record<VideoAction, string> = {
   but: 'Le joueur entouré déborde un défenseur puis marque.',
@@ -128,9 +128,9 @@ export function PitchScene({ action, seed, loop = false, controls = true, onEnd,
   return (
     <div className={`overflow-hidden ${className}`}>
       <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="block h-full w-full" role="img" aria-label={DESCRIPTION[action]}>
-        <rect width="320" height="180" fill="#dd9a57" />
-        {[0, 80, 160, 240].map((x) => <path key={x} d={`M${x} 0h40v180h-40z`} fill="#d5904b" />)}
-        <path d="M0 150Q80 132 160 152T320 146V180H0Z" fill="#cf8844" opacity=".5" />
+        <rect width="320" height="180" fill="#23854f" />
+        {[0, 80, 160, 240].map((x) => <path key={x} d={`M${x} 0h40v180h-40z`} fill="#1f7a48" />)}
+        <path d="M0 150Q80 132 160 152T320 146V180H0Z" fill="#1a6b3e" opacity=".5" />
         <g fill="none" stroke="#fff" strokeWidth="1.8" opacity=".9">
           <path d="M-4 8H305V172H-4M305 38H246V142H305M305 64H283V116H305M246 76Q232 90 246 104M60 8V172" />
           <circle cx="60" cy="90" r="27" />
@@ -144,32 +144,32 @@ export function PitchScene({ action, seed, loop = false, controls = true, onEnd,
           const angle = (Math.atan2((ny - py) * (flip ? -1 : 1), nx - px) * 180) / Math.PI
           return (
             <g key={i} transform={`translate(${x} ${y})`}>
-              <ellipse cx="7" cy="6" rx="10" ry="4.2" fill="#7a4313" opacity=".38" transform="rotate(32 7 6)" />
-              {a.star && <circle r="12" fill="#ffcf24" fillOpacity=".25" stroke="#ffcf24" strokeWidth="2.4" />}
+              <ellipse cx="7" cy="6" rx="10" ry="4.2" fill="#06301b" opacity=".38" transform="rotate(32 7 6)" />
+              {a.star && <circle r="12" fill="#ffd84d" fillOpacity=".25" stroke="#ffd84d" strokeWidth="2.4" />}
               <g transform={`rotate(${angle})`}>
                 <ellipse rx="4.4" ry="7.6" fill={SHIRT[a.team]} />
-                <path d="M0-7.6A4.4 7.6 0 0 0 0 7.6Z" fill="#12203f" opacity=".2" />
+                <path d="M0-7.6A4.4 7.6 0 0 0 0 7.6Z" fill="#16191f" opacity=".2" />
                 <circle cx=".6" r="3.4" fill="#3b2115" />
               </g>
             </g>
           )
         })}
         {trail.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.2 + i * 0.5} fill="#fff" opacity={0.2 + i * 0.15} />)}
-        <ellipse cx={bx + 2.5} cy={by + 2.5} rx="3" ry="1.8" fill="#7a4313" opacity=".45" />
-        <circle cx={bx} cy={by} r="3" fill="#fff" stroke="#12203f" strokeWidth=".9" />
+        <ellipse cx={bx + 2.5} cy={by + 2.5} rx="3" ry="1.8" fill="#06301b" opacity=".45" />
+        <circle cx={bx} cy={by} r="3" fill="#fff" stroke="#16191f" strokeWidth=".9" />
       </svg>
       {controls && (
-        <div className="flex items-center gap-3 bg-ink px-3 py-2 text-white">
+        <div className="flex items-center gap-3 bg-white px-3 py-2">
           <button
             type="button"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sun text-ink"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue text-white hover:bg-blue-deep"
             aria-label={playing ? 'Mettre en pause' : 'Lire l’action'}
             onClick={() => setPlaying((p) => !p)}
           >
             {playing ? <Pause size={22} /> : t >= 1 ? <RotateCcw size={22} /> : <Play size={22} />}
           </button>
           <input
-            type="range" min={0} max={100} value={Math.round(t * 100)} aria-label="Position dans l’action" className="h-11 w-full min-w-0 accent-sun"
+            type="range" min={0} max={100} value={Math.round(t * 100)} aria-label="Position dans l’action" className="h-11 w-full min-w-0 accent-blue"
             onChange={(e) => { setPlaying(false); time.current = Number(e.target.value) / 100; setT(time.current) }}
           />
         </div>

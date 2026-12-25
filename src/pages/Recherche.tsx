@@ -30,7 +30,7 @@ export function Recherche() {
   return (
     <Page title="Recherche">
       <div className="grid gap-6 lg:grid-cols-[17rem_1fr] lg:items-start">
-        <div className="rounded-md bg-blue-pale p-4 lg:sticky lg:top-20">
+        <div className="card p-4 lg:sticky lg:top-20">
           <button type="button" className="flex min-h-11 w-full items-center gap-2 font-bold lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
             <SlidersHorizontal size={20} aria-hidden /> Filtres{count > 0 && ` (${count})`}
           </button>
@@ -66,11 +66,11 @@ export function Recherche() {
 
 export function PlayerRow({ player: p }: { player: PlayerView }) {
   return (
-    <li className="flex items-center gap-3 rounded-md border border-line p-3 focus-within:border-blue hover:border-blue sm:p-4">
+    <li className="flex items-center gap-3 card p-3 focus-within:border-blue hover:border-blue sm:p-4">
       <Link to={`/joueurs/${p.id}`} className="flex min-w-0 flex-1 items-center gap-4">
         <Jersey seed={p.id} />
         <span className="min-w-0">
-          <span className="block font-display text-2xl font-extrabold leading-tight">{p.displayName}</span>
+          <span className="block text-lg font-bold leading-tight">{p.displayName}</span>
           <span className="block text-soft">{p.position}, {p.age} ans, pied {p.foot === 'les deux' ? 'gauche et droit' : p.foot}, {p.region}</span>
           <span className="mt-1.5 flex flex-wrap gap-2">
             <Tag>{p.availability}</Tag>

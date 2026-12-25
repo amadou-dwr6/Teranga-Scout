@@ -71,7 +71,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 px-4 sm:bottom-6">
         {toast && (
-          <p className={`mx-auto max-w-md rounded-md px-4 py-3 text-center font-semibold text-white shadow-lg ${toast.bad ? 'bg-danger' : 'bg-ink'}`}>
+          <p className={`mx-auto max-w-md rounded-lg px-4 py-3 text-center font-semibold text-white shadow-lg ${toast.bad ? 'bg-danger' : 'bg-ink'}`}>
             {toast.text}
           </p>
         )}

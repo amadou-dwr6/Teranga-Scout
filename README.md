@@ -6,6 +6,8 @@ Application web en français, pensée d'abord pour le téléphone, qui relie les
 
 ![Accueil](docs/captures/accueil.png)
 
+![Fil d'actualité d'un recruteur](docs/captures/fil.png)
+
 | Recherche | Profil d'un mineur, vu par un recruteur vérifié | Demande à risque, vue par le parent |
 |---|---|---|
 | ![Recherche](docs/captures/recherche.png) | ![Profil protégé](docs/captures/profil-protege.png) | ![Alerte](docs/captures/alerte-parent.png) |
@@ -23,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Ouvrez l'adresse affichée, puis choisissez un rôle avec le bouton jaune.
+Ouvrez l'adresse affichée, puis choisissez un rôle avec le bouton en haut à droite.
 
 | Commande | Effet |
 |---|---|

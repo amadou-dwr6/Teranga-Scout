@@ -27,7 +27,7 @@ export function Essais() {
   return (
     <Page title="Essais" intro="Publiés par des recruteurs et clubs vérifiés." action={scout && (me.verified ? <ButtonLink to="/essais/nouveau">Publier un essai</ButtonLink> : <ButtonLink look="plain" to="/compte">Faire vérifier mon compte pour publier</ButtonLink>)}>
       {applications.length > 0 && (
-        <section className="mb-8 rounded-md bg-blue-pale p-4 sm:p-5">
+        <section className="card mb-5 p-4 sm:p-6">
           <h2 className="mb-2">{me?.role === 'tuteur' ? 'Candidatures de mes enfants' : 'Mes candidatures'}</h2>
           <ul>
             {applications.map((a) => (
@@ -46,13 +46,13 @@ export function Essais() {
             const d = new Date(t.date)
             return (
               <li key={t.id}>
-                <Link to={`/essais/${t.id}`} className="flex gap-4 rounded-md border border-line p-4 hover:border-blue">
-                  <span className="flex size-16 shrink-0 flex-col items-center justify-center rounded-md bg-sun leading-none">
-                    <strong className="font-display text-3xl font-extrabold">{d.getDate()}</strong>
+                <Link to={`/essais/${t.id}`} className="flex gap-4 card p-4 hover:border-blue">
+                  <span className="flex size-16 shrink-0 flex-col items-center justify-center rounded-lg bg-blue-pale text-blue-deep leading-none">
+                    <strong className="text-2xl font-bold">{d.getDate()}</strong>
                     <span className="text-[14px] font-semibold">{d.toLocaleDateString('fr-FR', { month: 'short' })}</span>
                   </span>
                   <span className="min-w-0">
-                    <strong className="block font-display text-2xl font-extrabold leading-tight">{t.title}</strong>
+                    <strong className="block text-lg font-bold leading-tight">{t.title}</strong>
                     <span className="block text-soft">{t.publisher.organisation}, {t.region}</span>
                     <span className="mt-2 flex flex-wrap gap-2">
                       <Tag>{t.ageMin} à {t.ageMax} ans</Tag><Tag tone={t.cost === 0 ? 'ok' : 'sun'}>{price(t)}</Tag>
@@ -77,9 +77,9 @@ export function Essai() {
   if (!t) return <Loading />
   return (
     <Page title={t.title} intro={<span className="flex flex-wrap items-center gap-2">{t.publisher.name}, {t.publisher.organisation} <VerifiedTag verified={t.publisher.verified} /></span>}>
-      <div className="grid gap-6">
+      <div className="grid gap-3">
         <AlertNotice alerts={t.alerts} what="Cette annonce" />
-        <dl className="grid gap-x-6 gap-y-4 rounded-md bg-blue-pale p-5 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-4 card p-5 sm:grid-cols-2">
           {[
             ['Date', formatDateTime(t.date)],
             ['Lieu', `${t.place} (${t.region})`],
@@ -88,11 +88,11 @@ export function Essai() {
             ['Coût', t.cost === 0 ? 'Gratuit' : `${price(t)} : ${t.costDetails}`],
           ].map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-lg font-bold">{v}</dd></div>)}
         </dl>
-        <p className="max-w-2xl whitespace-pre-wrap text-lg">{t.description}</p>
+        <p className="card whitespace-pre-wrap p-5">{t.description}</p>
         {t.cost > 0 && <Notice title="Essai payant">Ne payez que sur place, contre un reçu. Signalez toute somme demandée en plus.</Notice>}
         {t.candidates.map((c) => <Apply key={c.playerId} trial={t} candidate={c} />)}
         {t.isMine && <Received trial={t} />}
-        <div className="flex flex-wrap items-center gap-4 border-t border-line pt-4">
+        <div className="flex flex-wrap items-center gap-4 pt-1">
           {t.isMine && !t.closed && <Button look="plain" onClick={() => void act(() => api.trials.close(t.id), 'Candidatures closes.')}>Clore les candidatures</Button>}
           {!t.isMine && <ReportButton type="essai" id={t.id} label="Signaler cet essai" blockable />}
         </div>
@@ -104,9 +104,9 @@ export function Essai() {
 function Apply({ trial, candidate: c }: { trial: TrialView; candidate: TrialView['candidates'][number] }) {
   const { act } = useApp()
   const [consent, setConsent] = useState(false)
-  if (!c.allowed) return <p className="rounded-md border border-line p-4"><strong>{c.label} :</strong> {c.reason}</p>
+  if (!c.allowed) return <p className="card p-4"><strong>{c.label} :</strong> {c.reason}</p>
   return (
-    <form className="grid gap-3 rounded-md border-2 border-blue p-4" onSubmit={(e) => { e.preventDefault(); void act(() => api.trials.apply(trial.id, c.playerId, consent), 'Candidature envoyée.') }}>
+    <form className="grid gap-3 card !border-blue p-4 sm:p-6" onSubmit={(e) => { e.preventDefault(); void act(() => api.trials.apply(trial.id, c.playerId, consent), 'Candidature envoyée.') }}>
       <h3>{c.isProtected ? `Inscrire ${c.label}` : 'Candidater'}</h3>
       {c.isProtected && (
         <>
@@ -149,7 +149,7 @@ export function PublierEssai() {
   const minors = Number(f.ageMin) <= 18
   return (
     <Page title="Publier un essai">
-      <form className="grid max-w-2xl gap-5" onSubmit={(e) => {
+      <form className="card grid max-w-2xl gap-5 p-4 sm:p-6" onSubmit={(e) => {
         e.preventDefault()
         const input: TrialInput = { ...f, ageMin: Number(f.ageMin), ageMax: Number(f.ageMax), staff: Number(f.staff), cost: Number(f.cost) }
         let id = ''

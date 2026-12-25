@@ -16,8 +16,8 @@ export function MonClub() {
         {pending.length === 0 ? <p className="text-soft">Rien à confirmer.</p> : (
           <ul className="grid gap-3">
             {pending.map(({ playerId, playerLabel, stat: s }) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-md border border-line p-4">
-                <span className="min-w-0 flex-1 basis-60"><strong className="block font-display text-xl">{playerLabel}, {s.season}</strong>{s.matches} matchs, {s.goals} buts, {s.assists} passes décisives, {s.saves} arrêts</span>
+              <li key={s.id} className="flex flex-wrap items-center gap-3 card p-4">
+                <span className="min-w-0 flex-1 basis-60"><strong className="block text-lg font-bold">{playerLabel}, {s.season}</strong>{s.matches} matchs, {s.goals} buts, {s.assists} passes décisives, {s.saves} arrêts</span>
                 <Button onClick={() => void act(() => api.players.answerStat(playerId, s.id, true), 'Chiffres confirmés.')}>Confirmer</Button>
                 <Button look="plain" onClick={() => void act(() => api.players.answerStat(playerId, s.id, false), 'Demande écartée.')}>Ces chiffres sont faux</Button>
               </li>

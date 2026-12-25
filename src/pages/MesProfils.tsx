@@ -27,7 +27,7 @@ export function MesProfils() {
           const pending = p.videos.filter((v) => !v.consent).length
           return (
             <li key={p.id}>
-              <Link to={`/joueurs/${p.id}`} className="flex h-full gap-4 rounded-md border border-line p-4 hover:border-blue">
+              <Link to={`/joueurs/${p.id}`} className="flex h-full gap-4 card p-4 hover:border-blue">
                 <Jersey seed={p.id} className="size-20" />
                 <div className="min-w-0">
                   <h2>{p.displayName}</h2>

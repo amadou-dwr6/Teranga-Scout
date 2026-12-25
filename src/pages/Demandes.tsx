@@ -5,7 +5,7 @@ import type { ContactView } from '../data/api'
 import { formatDate, formatDateTime } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
 import { ReportButton } from '../ui/ReportButton'
-import { AlertNotice, Area, Button, Empty, Loading, Notice, Page, StatusTag, Tag, VerifiedTag } from '../ui/kit'
+import { AlertNotice, Area, Avatar, Button, Empty, Loading, Notice, Page, StatusTag, Tag, VerifiedTag } from '../ui/kit'
 
 const SIDES = [
   ['recue', 'Reçues'],
@@ -39,13 +39,16 @@ function Row({ contact: c }: { contact: ContactView }) {
   const risky = c.messages.some((m) => m.alerts.length > 0)
   return (
     <li>
-      <Link to={`/demandes/${c.id}`} className={`block rounded-md border p-4 hover:border-blue ${risky ? 'border-danger' : 'border-line'}`}>
+      <Link to={`/demandes/${c.id}`} className={`flex gap-3 rounded-xl border bg-white p-4 hover:border-blue ${risky ? 'border-danger' : 'border-line'}`}>
+        <Avatar name={c.side === 'envoyee' ? c.toLabel : c.from.name} />
+        <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center justify-between gap-2">
-          <strong className="text-lg">{c.side === 'envoyee' ? c.toLabel : `${c.from.name}, ${c.from.organisation ?? ''}`}</strong>
+          <strong>{c.side === 'envoyee' ? c.toLabel : `${c.from.name}, ${c.from.organisation ?? ''}`}</strong>
           <span className="flex gap-2">{risky && <Tag tone="bad">Alerte</Tag>}<StatusTag status={c.status} /></span>
         </span>
         <span className="block text-soft">Au sujet de {c.playerLabel}, {formatDate(c.createdAt)}</span>
         <span className="mt-1 line-clamp-2">{c.messages.at(-1)?.text}</span>
+        </span>
       </Link>
     </li>
   )
@@ -62,8 +65,8 @@ export function Demande() {
 
   return (
     <Page title={`Au sujet de ${c.playerLabel}`} action={<StatusTag status={c.status} />}>
-      <div className="max-w-2xl">
-        <dl className="mb-6 grid gap-2 rounded-md bg-blue-pale p-4">
+      <div className="card max-w-3xl p-4 sm:p-6">
+        <dl className="mb-6 grid gap-2 border-b border-line pb-4">
           <div className="flex flex-wrap items-center gap-x-2"><dt className="w-24 text-soft">De</dt><dd className="font-semibold">{c.from.name}, {c.from.organisation}</dd><VerifiedTag verified={c.from.verified} /></div>
           <div className="flex flex-wrap gap-x-2"><dt className="w-24 text-soft">À</dt><dd className="font-semibold">{c.toLabel}</dd></div>
           {c.ccClub && <div className="flex flex-wrap gap-x-2"><dt className="w-24 text-soft">En copie</dt><dd className="font-semibold">{c.ccClub}</dd></div>}
@@ -72,8 +75,8 @@ export function Demande() {
         <ul className="grid gap-4">
           {c.messages.map((m) => (
             <li key={m.id} className={m.mine ? 'ml-8' : 'mr-8'}>
-              <div className={`rounded-md p-4 ${m.mine ? 'bg-blue text-white' : 'border border-line'}`}>
-                <p className="mb-1 flex flex-wrap justify-between gap-x-3 text-[15px]"><strong>{m.mine ? 'Vous' : m.author}</strong><time dateTime={m.at}>{formatDateTime(m.at)}</time></p>
+              <div className={`rounded-2xl p-4 ${m.mine ? 'rounded-br-sm bg-blue text-white' : 'rounded-bl-sm bg-canvas'}`}>
+                <p className="mb-1 flex flex-wrap justify-between gap-x-3 text-sm"><strong>{m.mine ? 'Vous' : m.author}</strong><time dateTime={m.at}>{formatDateTime(m.at)}</time></p>
                 <p className="whitespace-pre-wrap break-words">{m.text}</p>
               </div>
               {m.alerts.length > 0 && <div className="mt-2"><AlertNotice alerts={m.alerts} /></div>}

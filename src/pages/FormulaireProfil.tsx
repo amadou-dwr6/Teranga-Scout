@@ -31,7 +31,7 @@ function ProfileFields({ value, onChange, guarded }: { value: PlayerInput; onCha
         options={clubs.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => set('clubId', v || null)}
       />
       {!guarded && <Area label="Présentation" maxLength={500} value={value.bio} onChange={(e) => set('bio', e.target.value)} />}
-      <fieldset className="grid gap-5 rounded-md bg-sand-pale p-4">
+      <fieldset className="grid gap-5 rounded-lg bg-blue-pale p-4">
         <legend className="sr-only">Informations privées</legend>
         <p><strong>Informations privées, facultatives.</strong> Elles ne sont jamais montrées, même après un accord.</p>
         <Input label="École" value={value.school} onChange={(e) => set('school', e.target.value)} />
@@ -50,7 +50,7 @@ export function NouveauMineur() {
   const [certified, setCertified] = useState(false)
   return (
     <Page title="Ajouter mon enfant" intro="Vous créez et gérez ce profil. Votre enfant n’a pas de compte et ne reçoit aucun message.">
-      <form className="grid max-w-2xl gap-5" onSubmit={(e) => {
+      <form className="card grid max-w-2xl gap-5 p-4 sm:p-6" onSubmit={(e) => {
         e.preventDefault()
         let id = ''
         void act(async () => { id = await api.players.createMinor({ ...value, birthYear: Number(birthYear), guardianCertified: certified }) }, 'Profil créé.')
@@ -78,7 +78,7 @@ export function ModifierProfil() {
   }
   return (
     <Page title={`Modifier : ${p.displayName}`}>
-      <form className="grid max-w-2xl gap-5" onSubmit={(e) => {
+      <form className="card grid max-w-2xl gap-5 p-4 sm:p-6" onSubmit={(e) => {
         e.preventDefault()
         void act(() => api.players.update(id, value), 'Profil enregistré.').then((ok) => { if (ok) navigate(`/joueurs/${id}`) })
       }}>

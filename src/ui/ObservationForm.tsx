@@ -18,7 +18,7 @@ export function ObservationForm({ playerId, videoId, unlocked }: { playerId: str
   if (!unlocked && !saved) return <p className="mt-2 flex items-center gap-2 text-soft"><Lock size={16} aria-hidden /> Regardez l’action en entier pour ouvrir votre fiche.</p>
 
   if (!draft) return (
-    <div className="mt-2 rounded-md bg-blue-pale p-3">
+    <div className="mt-2 rounded-lg bg-blue-pale p-3">
       {saved ? (
         <>
           <p className="font-bold">Ma fiche privée : {saved.decision}</p>
@@ -40,7 +40,7 @@ export function ObservationForm({ playerId, videoId, unlocked }: { playerId: str
         {SKILLS.map((s) => {
           const on = draft[key].includes(s)
           return (
-            <button key={s} type="button" aria-pressed={on} className={`min-h-11 rounded-md border px-3 font-semibold ${on ? 'border-blue bg-blue text-white' : 'border-ink/30 bg-white'}`}
+            <button key={s} type="button" aria-pressed={on} className={`min-h-11 rounded-full border px-4 font-semibold ${on ? 'border-blue bg-blue text-white' : 'border-ink/30 bg-white'}`}
               onClick={() => setDraft({ ...draft, [key]: on ? draft[key].filter((x) => x !== s) : [...draft[key], s] })}>{s}</button>
           )
         })}
@@ -48,7 +48,7 @@ export function ObservationForm({ playerId, videoId, unlocked }: { playerId: str
     </fieldset>
   )
   return (
-    <form className="mt-2 grid gap-4 rounded-md bg-blue-pale p-4" onSubmit={(e) => {
+    <form className="mt-2 grid gap-4 rounded-lg bg-blue-pale p-4" onSubmit={(e) => {
       e.preventDefault()
       void act(() => api.scouting.saveObservation(draft), 'Fiche enregistrée. Vous seul la voyez.').then((ok) => { if (ok) setDraft(null) })
     }}>

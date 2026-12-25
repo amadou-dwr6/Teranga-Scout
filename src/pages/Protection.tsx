@@ -15,10 +15,10 @@ const RULES = [
 export function Protection() {
   return (
     <Page title="Protection des mineurs" intro="Ces règles s’appliquent à tous les comptes, sans exception.">
-      <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
-        {RULES.map(([t, d]) => <li key={t} className="border-t-4 border-sun pt-3"><h2 className="!text-2xl">{t}</h2><p className="mt-1 text-soft">{d}</p></li>)}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {RULES.map(([t, d]) => <li key={t} className="card p-5"><h2>{t}</h2><p className="mt-1 text-soft">{d}</p></li>)}
       </ul>
-      <div className="h-8" />
+      <div className="h-3" />
       <Section title="Un doute ?">
         <p className="mb-2 max-w-2xl">Un recruteur sérieux ne demande jamais d’argent pour un essai à l’étranger et ne garde jamais un passeport. Bloquez d’abord, posez les questions ensuite.</p>
         <ReportButton type="application" id="general" label="Signaler un problème" />

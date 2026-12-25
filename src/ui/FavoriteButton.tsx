@@ -10,11 +10,11 @@ export function FavoriteButton({ player: p, withLabel = false }: { player: Playe
   return (
     <button
       type="button" aria-pressed={p.isFavorite} aria-label={`${label} : ${p.displayName}`}
-      className={`inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-md border border-ink/30 font-bold ${p.isFavorite ? 'bg-sun' : 'bg-white'} ${withLabel ? 'w-auto px-4' : ''}`}
+      className={`inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-blue font-semibold text-blue ${p.isFavorite ? 'bg-blue-pale' : 'bg-white hover:bg-blue-pale'} ${withLabel ? '!w-auto px-5' : ''}`}
       onClick={() => void act(() => api.scouting.toggleFavorite(p.id))}
     >
       <Bookmark size={20} fill={p.isFavorite ? 'currentColor' : 'none'} aria-hidden />
-      {withLabel && (p.isFavorite ? 'En favori' : 'Ajouter aux favoris')}
+      {withLabel && (p.isFavorite ? 'Enregistré' : 'Enregistrer')}
     </button>
   )
 }

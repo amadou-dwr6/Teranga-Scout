@@ -17,7 +17,7 @@ export function ReportButton({ type, id, label = 'Signaler', blockable = false }
 
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-danger underline underline-offset-4" onClick={() => { setOpen(true); dialog.current?.showModal() }}>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-soft hover:text-danger" onClick={() => { setOpen(true); dialog.current?.showModal() }}>
         <Flag size={17} aria-hidden /> {label}
       </button>
       <dialog ref={dialog} aria-label="Signaler" onClose={() => setOpen(false)} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl p-5 text-ink">

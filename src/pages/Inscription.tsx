@@ -22,7 +22,7 @@ export function Inscription() {
   return (
     <Page title="Créer un compte" intro="Le compte est fictif et reste dans votre navigateur.">
       <form
-        className="grid max-w-xl gap-5"
+        className="card grid max-w-xl gap-5 p-4 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault()
           void act(() => api.session.register({ ...f, role, region, birthYear: Number(f.birthYear) }), 'Compte créé.').then((ok) => {

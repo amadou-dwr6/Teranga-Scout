@@ -5,7 +5,7 @@ import type { AgentView, ReviewView } from '../data/api'
 import { MIN_REVIEWS } from '../domain/reviews'
 import { formatDate, plural } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
-import { Area, Button, ButtonLink, Empty, Field, Loading, Notice, Page, Section, VerifiedTag } from '../ui/kit'
+import { Area, Avatar, Button, ButtonLink, Empty, Field, Loading, Notice, Page, Section, VerifiedTag } from '../ui/kit'
 import { ReportButton } from '../ui/ReportButton'
 
 const CRITERIA = [['clarity', 'Clarté'], ['respect', 'Respect'], ['promises', 'Promesses tenues']] as const
@@ -34,9 +34,10 @@ export function Agents() {
 function Row({ agent: a, rank }: { agent: AgentView; rank?: number }) {
   return (
     <li>
-      <Link to={`/agents/${a.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-line p-4 hover:border-blue">
-        {rank && <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-sun font-display text-3xl font-extrabold">{rank}</span>}
-        <span className="min-w-0 flex-1 basis-40"><strong className="block font-display text-2xl leading-tight">{a.name}</strong><span className="text-soft">{a.organisation}, {a.region}</span></span>
+      <Link to={`/agents/${a.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 card p-4 hover:border-blue">
+        {rank && <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-blue-pale text-lg font-bold text-blue-deep">{rank}</span>}
+        <Avatar name={a.name} />
+        <span className="min-w-0 flex-1 basis-40"><strong className="block text-lg font-bold leading-tight">{a.name}</strong><span className="text-soft">{a.organisation}, {a.region}</span></span>
         <VerifiedTag verified={a.verified} />
         <span className="font-semibold">{a.average ? `${score(a.average.overall)} sur 5, ${plural(a.reviewCount, 'avis', 'avis')}` : `${a.reviewCount} avis sur ${MIN_REVIEWS} nécessaires`}</span>
       </Link>
@@ -54,16 +55,15 @@ export function Agent() {
   return (
     <Page title={agent.name} intro={<span className="flex flex-wrap items-center gap-2">{agent.organisation}, {agent.region} <VerifiedTag verified={agent.verified} /></span>}>
       {agent.average ? (
-        <dl className="grid gap-4 rounded-md bg-blue-pale p-5 sm:grid-cols-3">
+        <dl className="card mb-3 grid gap-5 p-5 sm:grid-cols-3">
           {CRITERIA.map(([k, label]) => (
             <div key={k}>
               <dt className="flex justify-between font-semibold">{label} <span>{score(agent.average![k])} sur 5</span></dt>
-              <dd aria-hidden className="mt-2 h-3 rounded-full bg-white"><span className="block h-full rounded-full bg-blue" style={{ width: `${(agent.average![k] / 5) * 100}%` }} /></dd>
+              <dd aria-hidden className="mt-2 h-3 rounded-full bg-canvas"><span className="block h-full rounded-full bg-blue" style={{ width: `${(agent.average![k] / 5) * 100}%` }} /></dd>
             </div>
           ))}
         </dl>
-      ) : <Notice title="Pas encore de moyenne">{agent.reviewCount} avis sur {MIN_REVIEWS} nécessaires. Avec si peu d’avis, une moyenne serait trompeuse.</Notice>}
-      <div className="h-7" />
+      ) : <div className="card mb-3 p-4"><Notice title="Pas encore de moyenne">{agent.reviewCount} avis sur {MIN_REVIEWS} nécessaires. Avec si peu d’avis, une moyenne serait trompeuse.</Notice></div>}
       <Section title="Avis">
         {canReview.allowed ? <ReviewForm agentId={agent.id} /> : me && !isMe && me.role === 'joueur' && <p className="mb-5 text-soft">{canReview.reason}</p>}
         {reviews.length === 0 && <p className="text-soft">Aucun avis.</p>}
@@ -78,11 +78,11 @@ function Review({ review: r, canReply, agentName }: { review: ReviewView; canRep
   const { act } = useApp()
   const [reply, setReply] = useState('')
   return (
-    <li className="rounded-md border border-line p-4">
+    <li className="card p-4">
       <p className="flex flex-wrap justify-between gap-2"><strong>{r.author}</strong><span className="text-soft">{formatDate(r.at)}</span></p>
       <p className="text-soft">{CRITERIA.map(([k, label]) => `${label} ${r[k]}/5`).join(', ')}</p>
       {r.comment && <p className="mt-2 break-words">{r.comment}</p>}
-      {r.reply && <p className="mt-3 break-words rounded-md bg-sand-pale p-3"><strong>Réponse de {agentName} :</strong> {r.reply}</p>}
+      {r.reply && <p className="mt-3 break-words rounded-lg bg-blue-pale p-3"><strong>Réponse de {agentName} :</strong> {r.reply}</p>}
       {canReply && !r.reply && (
         <form className="mt-3 grid gap-2" onSubmit={(e) => { e.preventDefault(); void act(() => api.agents.reply(r.id, reply), 'Réponse publiée.') }}>
           <Area label="Votre droit de réponse" required rows={2} maxLength={600} value={reply} onChange={(e) => setReply(e.target.value)} />
@@ -98,7 +98,7 @@ function ReviewForm({ agentId }: { agentId: string }) {
   const { act } = useApp()
   const [f, setF] = useState({ clarity: 0, respect: 0, promises: 0, comment: '' })
   return (
-    <form className="mb-6 grid max-w-2xl gap-4 rounded-md bg-blue-pale p-4" onSubmit={(e) => { e.preventDefault(); void act(() => api.agents.review(agentId, f), 'Avis publié.') }}>
+    <form className="mb-6 grid max-w-2xl gap-4 rounded-lg bg-blue-pale p-4" onSubmit={(e) => { e.preventDefault(); void act(() => api.agents.review(agentId, f), 'Avis publié.') }}>
       <h3>Donner mon avis</h3>
       <div className="grid gap-4 sm:grid-cols-3">
         {CRITERIA.map(([k, label]) => (

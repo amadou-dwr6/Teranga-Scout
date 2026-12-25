@@ -4,6 +4,7 @@ import { Layout } from './ui/Layout'
 import { ButtonLink, Empty, Loading } from './ui/kit'
 import { useApp } from './ui/hooks'
 import { Accueil } from './pages/Accueil'
+import { Fil } from './pages/Fil'
 import { Inscription } from './pages/Inscription'
 import { MesProfils } from './pages/MesProfils'
 import { NouveauMineur, ModifierProfil } from './pages/FormulaireProfil'
@@ -19,7 +20,7 @@ import { Comparer, Suivi } from './pages/Suivi'
 import { Demande, Demandes } from './pages/Demandes'
 
 export function App() {
-  const { ready } = useApp()
+  const { me, ready } = useApp()
   const { pathname } = useLocation()
   useEffect(() => {
     // Accolades nécessaires : scrollTo peut renvoyer une promesse, que React prendrait pour un nettoyage.
@@ -29,7 +30,7 @@ export function App() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Accueil />} />
+        <Route path="/" element={me ? <Fil /> : <Accueil />} />
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/profils" element={<MesProfils />} />
         <Route path="/profils/nouveau" element={<NouveauMineur />} />

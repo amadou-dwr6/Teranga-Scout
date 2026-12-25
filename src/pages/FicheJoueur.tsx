@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../data'
 import type { PlayerView } from '../data/api'
 import { VIDEO_ACTIONS } from '../domain/types'
 import { formatDateTime } from '../ui/format'
 import { useApp, useQuery } from '../ui/hooks'
-import { Area, Button, ButtonLink, Check, Choice, Empty, Input, Jersey, Loading, Notice, Page, Section, StatusTag, Tag } from '../ui/kit'
+import { Area, Button, ButtonLink, Check, Choice, Cover, Empty, Input, Jersey, Loading, Notice, Page, Section, StatusTag, Tag } from '../ui/kit'
 import { FavoriteButton } from '../ui/FavoriteButton'
 import { ObservationForm } from '../ui/ObservationForm'
 import { ReportButton } from '../ui/ReportButton'
@@ -18,43 +18,50 @@ export function FicheJoueur() {
   if (error) return <Page title="Profil non accessible"><Notice title={error}>Les profils de mineurs sont réservés aux recruteurs et clubs vérifiés. La tentative est inscrite dans un journal.</Notice></Page>
   if (!p) return <Loading />
 
+  const canContact = me?.role === 'recruteur' || me?.role === 'club' || me?.role === 'agent'
   return (
-    <>
-      <div className="bg-sand">
-        <div className="wrap flex flex-wrap items-center gap-5 py-7">
-          <Jersey seed={p.id} className="size-28 sm:size-36" />
-          <div className="min-w-0 flex-1 basis-56">
-            <h1>{p.displayName}</h1>
-            <p className="mt-1 text-xl font-semibold">{p.position}, {p.region}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Tag>{p.availability}</Tag>
-              {p.isProtected && <Tag tone="sun">Géré par un parent</Tag>}
+    <div className="wrap grid gap-3 py-3 sm:py-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+      <header className="card overflow-hidden">
+        <Cover className="h-24 sm:h-44" />
+        <div className="px-4 pb-5 sm:px-6">
+          <Jersey seed={p.id} className="-mt-14 size-28 ring-4 ring-white sm:-mt-20 sm:size-36" />
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1>{p.displayName}</h1>
+              <p className="text-lg">{p.position}, pied {p.foot === 'les deux' ? 'gauche et droit' : p.foot}</p>
+              <p className="text-soft">{p.region}, Sénégal. {p.age} ans cette année, né(e) en {p.birthYear}</p>
+              <p className="text-soft">Club : {p.club ?? (p.isProtected ? 'nom masqué' : 'aucun')}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Tag tone={p.availability === 'Indisponible' ? 'neutral' : 'ok'}>{p.availability}</Tag>
+                {p.isProtected && <Tag tone="sun">Géré par un parent</Tag>}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {canContact && !p.isOwner && p.contact.allowed && <Button onClick={() => document.getElementById('contact')?.scrollIntoView({ block: 'center' })}>Contacter</Button>}
+              {p.isOwner ? <ButtonLink look="plain" to={`/joueurs/${p.id}/modifier`}>Modifier le profil</ButtonLink> : <FavoriteButton player={p} withLabel />}
             </div>
           </div>
-          {p.isOwner && <ButtonLink look="plain" to={`/joueurs/${p.id}/modifier`}>Modifier le profil</ButtonLink>}
-          {!p.isOwner && <FavoriteButton player={p} withLabel />}
         </div>
-      </div>
+      </header>
 
-      <div className="wrap pb-10">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-6 sm:grid-cols-4">
-          {[
-            ['Né(e) en', String(p.birthYear)],
-            ['Âge cette année', `${p.age} ans`],
-            ['Pied fort', p.foot === 'les deux' ? 'Les deux' : p.foot === 'droit' ? 'Droit' : 'Gauche'],
-            ['Club', p.club ?? (p.isProtected ? 'Masqué' : 'Sans club')],
-          ].map(([k, v]) => (
-            <div key={k}><dt className="text-soft">{k}</dt><dd className="font-display text-2xl font-bold leading-tight">{v}</dd></div>
-          ))}
-        </dl>
-        {p.bio && <p className="max-w-2xl pb-6 text-lg">{p.bio}</p>}
+      <aside id="contact" className="min-w-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {!p.isOwner && <ContactPanel player={p} />}
+        <div className="card p-4 text-sm text-soft">
+          {p.isProtected
+            ? <p>Profil protégé. Le nom, l’école, l’adresse et le téléphone ne sont jamais montrés aux recruteurs. <Link to="/protection" className="font-semibold text-blue">Voir les règles</Link></p>
+            : <p>Adresse et téléphone ne sont jamais affichés. Les échanges passent par l’application.</p>}
+          {!p.isOwner && <ReportButton type="joueur" id={p.id} label="Signaler ou bloquer ce profil" blockable />}
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        {p.bio && <Section title="À propos"><p>{p.bio}</p></Section>}
         <Videos player={p} />
         <Stats player={p} />
         <Career player={p} />
-        {p.isOwner ? <AccessLog player={p} /> : <div className="border-t border-line pt-4"><ReportButton type="joueur" id={p.id} label="Signaler ou bloquer ce profil" blockable /></div>}
+        {p.isOwner && <AccessLog player={p} />}
       </div>
-    </>
+    </div>
   )
 }
 
@@ -99,7 +106,7 @@ function Videos({ player: p }: { player: PlayerView }) {
         <ul className="grid gap-5 sm:grid-cols-2">
           {p.videos.map((v) => (
             <li key={v.id} className="min-w-0">
-              <PitchScene action={v.action} seed={v.id} className="rounded-md [&_svg]:h-auto" onEnd={scout ? () => void act(() => api.scouting.markWatched(p.id, v.id)) : undefined} />
+              <PitchScene action={v.action} seed={v.id} className="card [&_svg]:h-auto" onEnd={scout ? () => void act(() => api.scouting.markWatched(p.id, v.id)) : undefined} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p><strong className="first-letter:uppercase inline-block">{v.action}</strong> <span className="text-soft">{v.context}, {v.year}</span></p>
                 {!v.consent && <Tag tone="sun">{p.isOwner ? 'À autoriser' : 'En attente d’accord'}</Tag>}
@@ -114,12 +121,12 @@ function Videos({ player: p }: { player: PlayerView }) {
               )}
               {scout && <ObservationForm playerId={p.id} videoId={v.id} unlocked={watched.includes(v.id)} />}
               {!p.isOwner && <ReportButton type="video" id={v.id} label="Signaler la vidéo" blockable />}
-              {p.isOwner && v.proposedByClub && <p className="mt-1 text-[15px] text-soft">Proposée par le club.</p>}
+              {p.isOwner && v.proposedByClub && <p className="mt-1 text-sm text-soft">Proposée par le club.</p>}
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[15px] text-soft">Vidéos remplacées par des animations dans cette démo. Aucun commentaire public n’est possible.</p>
+      <p className="mt-4 text-sm text-soft">Vidéos remplacées par des animations dans cette démo. Aucun commentaire public n’est possible.</p>
     </Section>
   )
 }
@@ -132,7 +139,7 @@ function VideoForm({ player: p, onDone }: { player: PlayerView; onDone: () => vo
   const [gameOnly, setGameOnly] = useState(false)
   const [consent, setConsent] = useState(false)
   return (
-    <form className="mb-6 grid max-w-2xl gap-4 rounded-md bg-blue-pale p-4" onSubmit={(e) => {
+    <form className="mb-6 grid max-w-2xl gap-4 rounded-lg bg-blue-pale p-4" onSubmit={(e) => {
       e.preventDefault()
       void act(() => api.players.addVideo(p.id, { action, context, year: Number(year), gameOnly, consent }), p.isOwner ? 'Vidéo ajoutée.' : 'Vidéo proposée. Elle attend l’accord du responsable.').then((ok) => { if (ok) onDone() })
     }}>
@@ -159,14 +166,14 @@ function Stats({ player: p }: { player: PlayerView }) {
       {p.stats.length === 0 ? <p className="text-soft">Aucune saison renseignée.</p> : (
         <ul className="grid gap-4 md:grid-cols-2">
           {p.stats.map((s) => (
-            <li key={s.id} className={`rounded-md p-4 ${s.confirmed ? 'bg-ok-pale' : 'border-2 border-dashed border-line'}`}>
+            <li key={s.id} className={`rounded-xl p-4 ${s.confirmed ? 'bg-ok-pale' : 'border border-dashed border-soft/50'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3>{s.season}</h3>
                 {s.confirmed ? <Tag tone="ok">Confirmé par {s.confirmedBy}</Tag> : <Tag tone="sun">{s.pendingClub ? 'Déclaré, club sollicité' : 'Déclaré, non confirmé'}</Tag>}
               </div>
               <dl className="mt-3 grid grid-cols-3 gap-2">
                 {FIGURES.filter(([k]) => (p.position === 'Gardien') ? k !== 'goals' : k !== 'saves').map(([k, label]) => (
-                  <div key={k}><dd className="font-display text-3xl font-extrabold">{s[k]}</dd><dt className="text-[15px] text-soft">{label}</dt></div>
+                  <div key={k}><dd className="text-2xl font-bold">{s[k]}</dd><dt className="text-sm text-soft">{label}</dt></div>
                 ))}
               </dl>
               {p.isOwner && <Button look="quiet" className="mt-1 !px-0" onClick={() => void act(() => api.players.removeStat(p.id, s.id), 'Saison supprimée.')}>Supprimer</Button>}
@@ -185,7 +192,7 @@ function StatForm({ player: p, onDone }: { player: PlayerView; onDone: () => voi
   const [n, setN] = useState({ matches: '0', goals: '0', assists: '0', saves: '0' })
   const [ask, setAsk] = useState(true)
   return (
-    <form className="mb-6 grid max-w-2xl gap-4 rounded-md bg-blue-pale p-4" onSubmit={(e) => {
+    <form className="mb-6 grid max-w-2xl gap-4 rounded-lg bg-blue-pale p-4" onSubmit={(e) => {
       e.preventDefault()
       void act(() => api.players.addStat(p.id, {
         season, matches: Number(n.matches), goals: Number(n.goals), assists: Number(n.assists), saves: Number(n.saves), askConfirmation: ask,
@@ -209,7 +216,7 @@ function Career({ player: p }: { player: PlayerView }) {
   return (
     <Section title="Parcours" action={p.isOwner && !adding && <Button look="plain" onClick={() => setAdding(true)}>Ajouter une étape</Button>}>
       {adding && (
-        <form className="mb-6 grid max-w-2xl gap-4 rounded-md bg-blue-pale p-4" onSubmit={(e) => {
+        <form className="mb-6 grid max-w-2xl gap-4 rounded-lg bg-blue-pale p-4" onSubmit={(e) => {
           e.preventDefault()
           void act(() => api.players.addCareer(p.id, { kind, name: f.name, from: Number(f.from), to: f.to ? Number(f.to) : null }), 'Étape ajoutée.')
             .then((ok) => { if (ok) { setAdding(false); setF({ name: '', from: '', to: '' }) } })

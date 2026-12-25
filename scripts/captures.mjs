@@ -19,6 +19,7 @@ const openRequest = (page) => page.getByRole('link', { name: /Victor Sandoval/ }
 
 await Promise.all([
   shot('accueil', null, '/', { width: 1280, height: 720 }),
+  shot('fil', 'recruteur-1', '/', { width: 1280, height: 860 }),
   shot('recherche', 'recruteur-1', '/recherche'),
   shot('profil-protege', 'recruteur-1', '/joueurs/joueur-m1'),
   shot('alerte-parent', 'tuteur-1', '/demandes', { prepare: openRequest }),
